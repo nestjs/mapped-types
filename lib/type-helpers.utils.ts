@@ -13,7 +13,7 @@ export function applyIsOptionalDecorator(
     return;
   }
   const classValidator: typeof import('class-validator') = require('class-validator');
-  const decoratorFactory = classValidator.IsOptional();
+  const decoratorFactory = classValidator.IsOptional({ always: true });
   decoratorFactory(targetClass.prototype, propertyKey);
 }
 
@@ -27,6 +27,7 @@ export function applyValidateIfDefinedDecorator(
   const classValidator: typeof import('class-validator') = require('class-validator');
   const decoratorFactory = classValidator.ValidateIf(
     (_, value) => value !== undefined,
+    { always: true },
   );
   decoratorFactory(targetClass.prototype, propertyKey);
 }

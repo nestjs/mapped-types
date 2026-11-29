@@ -121,4 +121,50 @@ describe('PartialType', () => {
       expect(validationErrors.length).toBe(0);
     });
   });
+
+  describe('Validation groups', () => {
+    class GroupedDto {
+      @IsString({ groups: ['create'] })
+      name!: string;
+
+      @IsString()
+      title!: string;
+    }
+
+    it.each([true, false])(
+      'should keep properties optional under a group when `skipNullProperties` is %s',
+      async (skipNullProperties) => {
+        class UpdateGroupedDto extends PartialType(GroupedDto, {
+          skipNullProperties,
+        }) {}
+
+        const errors = await validate(new UpdateGroupedDto(), {
+          groups: ['create'],
+        });
+
+        expect(errors).toHaveLength(0);
+      },
+    );
+
+    it('should still validate a provided value in its group', async () => {
+      class UpdateGroupedDto extends PartialType(GroupedDto) {}
+      const dto = new UpdateGroupedDto();
+      dto.name = 1 as any;
+
+      const errors = await validate(dto, { groups: ['create'] });
+
+      expect(errors).toHaveLength(1);
+      expect(errors[0].property).toBe('name');
+    });
+
+    it('should not run a grouped validator outside its group', async () => {
+      class UpdateGroupedDto extends PartialType(GroupedDto) {}
+      const dto = new UpdateGroupedDto();
+      dto.name = 1 as any;
+
+      const errors = await validate(dto, { groups: ['update'] });
+
+      expect(errors).toHaveLength(0);
+    });
+  });
 });
