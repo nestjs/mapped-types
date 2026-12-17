@@ -47,7 +47,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-angular": "21.3.0",
-    "@nestjs/common": "12.6.3",
+    "@nestjs/common": "12.7.2",
     "@types/node": "26.6.12",
     "class-transformer": "0.5.1",
     "class-validator": "0.15.1",
